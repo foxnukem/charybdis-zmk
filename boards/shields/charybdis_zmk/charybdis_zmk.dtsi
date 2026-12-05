@@ -41,22 +41,14 @@
 };
 
 // Input devices
+// The trackball sits on the right half, which is also the central, so its
+// listener reads the sensor directly - no input-split proxy over the split link.
+// The node lives here (disabled, no device) rather than only in the right
+// overlay because the keymap overrides &input_listener_right0 and is compiled
+// for both halves. The right overlay enables it and points it at the sensor.
 / {
-    split_inputs {
-        #address-cells = <1>;
-        #size-cells = <0>;
-
-        input_split_right0: input_split_right0@0 {
-            compatible = "zmk,input-split";
-            reg = <0>;
-            status = "disabled";
-        };
-    };
-
     input_listener_right0: input_listener_right0 {
         compatible = "zmk,input-listener";
         status = "disabled";
-        device = <&input_split_right0>;
     };
 };
-

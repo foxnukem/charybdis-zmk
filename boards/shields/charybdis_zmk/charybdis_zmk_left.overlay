@@ -28,12 +28,9 @@
 &physical_layout_charybdis_zmk {
     kscan = <&kscan0>;
 };
-// == Input devices ==
-// Input devices on peripheral parts
-// Enabling input listeners and input-split to receive input events from peripherals
-&input_split_right0 { status = "okay"; };
-&input_listener_right0 { status = "okay"; };
-
+// == Encoders ==
+// Left half is the split peripheral; its encoder rotation is forwarded to the
+// central (right) as sensor events.
 &encoder_left0 {
     a-gpios = <&pro_micro 19 (GPIO_ACTIVE_HIGH | GPIO_PULL_UP)>;
     b-gpios = <&pro_micro 20 (GPIO_ACTIVE_HIGH | GPIO_PULL_UP)>;
