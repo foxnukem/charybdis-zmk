@@ -58,5 +58,29 @@
         // tune in steps of 200. The NAV-layer scroll divisor in the keymap is
         // derived from this (cpi / ~34 clicks per inch), so retune it too.
         cpi = <1600>;
+
+        // Both of these together, never force-awake alone.
+        //
+        // Without force-awake the sensor downshifts to a REST mode, which gates
+        // its SPI clock. Motion still fires the IRQ, but pmw3610_read() - unlike
+        // pmw3610_write() - never issues SPI_CLK_ON_REQ, so the burst reads back
+        // the bus overrun character: x=-1 y=-1, reported as real motion.
+        //
+        // force-awake keeps it in RUN while ZMK is ACTIVE. Alone it is unsafe:
+        // the activity-state handler read-modify-writes PERFORMANCE (0x11)
+        // through that same unclocked read. force-awake-4ms-mode makes that path
+        // write a constant 0x0d instead, so the bad read never reaches the write.
+        //
+        // Costs battery: RUN at 4ms whenever ZMK is active. The downshift table
+        // in config/charybdis_zmk_right.conf applies once ZMK idles.
+        force-awake;
+        force-awake-4ms-mode;
+
+        // Leave these off - orientation is done in the keymap with
+        // &zip_xy_transform. The driver packs swap/invert into the same RES_STEP
+        // write as the CPI, so a failed write would lose both.
+        // invert-x;
+        // invert-y;
+        // swap-xy;
     };
 };

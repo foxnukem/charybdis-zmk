@@ -85,9 +85,18 @@
 // reads it directly.
 
 &input_listener_right0 {
-    // Vanilla: no orientation correction yet. If the cursor goes the wrong way,
-    // fix it here with &zip_xy_transform rather than with the driver's
-    // invert-x/swap-xy, which are packed into the same RES_STEP write as the CPI.
+    // Orientation. The sensor sits rotated 90 degrees relative to the old
+    // cosmos mount, so the raw axes come out swapped. Derived from cosmos, where
+    // the face-up sensor read ball-right -> Xs<0 and ball-away -> Ys<0: a
+    // face-up sensor can only be rotated, not mirrored, so a 90 degree turn
+    // leaves exactly two candidates:
+    //   ball-away -> Xs<0, ball-right -> Ys>0  =>  XY_SWAP                       (in use)
+    //   ball-away -> Xs>0, ball-right -> Ys<0  =>  XY_SWAP | X_INVERT | Y_INVERT
+    // If the cursor goes the right axis but BOTH directions are reversed,
+    // switch to the second line - and flip the scroll transform below likewise.
+    //
+    // Done here rather than with the driver's invert-x/swap-xy, which are packed
+    // into the same RES_STEP write as the CPI.
     //
     // The processor rewrites the event code before testing the invert flags, so
     // under XY_SWAP an invert names the DESTINATION axis. Xs/Ys raw:
@@ -98,15 +107,14 @@
     //
     // Speed is set by cpi in the right board overlay. Never scale an axis UP:
     // that amplifies quantization into a 1,2,1,2 px wobble on slow movement.
-    //
-    // input-processors = <&zip_xy_transform INPUT_TRANSFORM_X_INVERT>;
+
+    input-processors = <&zip_xy_transform INPUT_TRANSFORM_XY_SWAP>;
 
     // Sniper mode. Not done by dropping cpi, to keep it out of the RES_STEP write.
     //
-    // process-next is required once the base list above is in use - without it
-    // the listener returns after this override and skips the base orientation
-    // fix. The scaler then runs before the transform, which is safe only while
-    // the transform is a pure negation with no XY_SWAP.
+    // process-next is required - without it the listener returns after this
+    // override and the base orientation fix is skipped. The scaler then runs
+    // before the transform, which is safe because it scales both axes equally.
     //
     // Retune with the divisor alone, max 16. track-remainders on the stock
     // scaler keeps sub-count movement from being dropped.
@@ -117,14 +125,17 @@
         input-processors = <&zip_xy_scaler 1 2>;
     };
 
-    // Trackball scrolls while NAV is held. Order is load-bearing: xy-scaler
-    // matches X/Y only, scroll-scaler matches wheel only, so the mapper splits
-    // the list in two. Listed after sniper so that holding both gives a
-    // half-speed scroll rather than shadowing it.
+    // Trackball scrolls while NAV is held. Listed after sniper so that holding
+    // both gives a half-speed scroll rather than shadowing it.
     //
-    // No process-next, unlike sniper: the base list must NOT run here, because
-    // the mapper does not change sign - if the base list ever gains an X_INVERT
-    // for the cursor, horizontal scroll still reads right without it.
+    // No process-next, unlike sniper: the base list must NOT run here, so this
+    // list does its own orientation. Scroll direction matches the cosmos build:
+    // ball-right -> HWHEEL<0, ball-away -> WHEEL<0, i.e. the cursor mapping
+    // with X negated. With the base XY_SWAP that is XY_SWAP|X_INVERT; with the
+    // alternative XY_SWAP|X_INVERT|Y_INVERT it would be XY_SWAP|Y_INVERT.
+    //
+    // Order is load-bearing: transform and xy-scaler match X/Y only,
+    // scroll-scaler matches wheel only, so the mapper splits the list in two.
     //
     // Total divisor 48 = cpi 1600 / ~34 wheel clicks per inch of ball. It is
     // split across two stages because the documented ceiling is 16. Reusing
@@ -134,6 +145,7 @@
     scroll {
         layers = <NAV>;
         input-processors =
+            <&zip_xy_transform (INPUT_TRANSFORM_XY_SWAP | INPUT_TRANSFORM_X_INVERT)>,
             <&zip_xy_scaler 1 6>,
             <&zip_xy_to_scroll_mapper>,
             <&zip_scroll_scaler 1 8>;
