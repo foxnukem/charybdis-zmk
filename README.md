@@ -9,7 +9,8 @@ The keymap lives in [`config/charybdis_zmk.keymap`](config/charybdis_zmk.keymap)
 
 - **EC11:** rotate = volume, press = mute (it's the key under `&mo 1`).
 - **NAV** (hold `&mo 1`): the trackball scrolls.
-- **SNIPER** (hold `/`, or the `&mo 3` keys on SYS): the trackball runs at half speed.
+- **MOUSE** (hold Caps; a tap is still Caps, for switching the input language): mouse buttons under the home row, so the right thumb stays on the ball. `F`/`D`/`S` and `J`/`K`/`L` = left/middle/right, `E`/`W` and `I`/`O` = back/forward, Space or `/` = sniper, `;` = Shift for shift-click, Tab = a plain Caps (hold it for the macOS Caps Lock long press). The NAV thumb still turns the ball into scroll.
+- **SNIPER** (hold `/`, Space or `/` on MOUSE, or the `&mo 4` keys on SYS): the trackball runs at half speed.
 
 ### Split roles
 The **right** half (trackball) is the central: it talks to the host, and pointer events never cross the split link. The left half is the peripheral. Expect the right half's battery to drain faster. Both halves' battery levels are reported to the host; the left one goes through the central as a second Battery Level service.

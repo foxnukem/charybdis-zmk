@@ -13,7 +13,8 @@
 #define BASE        0
 #define NAV         1
 #define SYS         2
-#define SNIPER      3  // slows the ball via the listener override below
+#define MOUSE       3  // held from the Caps key; mouse buttons under the home row
+#define SNIPER      4  // slows the ball via the listener override below
 
 &lt { tapping-term-ms = <250>; };
 
@@ -29,14 +30,13 @@
             bindings = <
 &kp ESC         &kp N1  &kp N2  &kp N3  &kp N4  &kp N5    &kp N6  &kp N7  &kp N8     &kp N9   &kp N0       &kp LEFT_BRACKET
 &kp TAB         &kp Q   &kp W   &kp E   &kp R   &kp T     &kp Y   &kp U   &kp I      &kp O    &kp P        &kp BSLH
-&kp CAPS        &kp A   &kp S   &kp D   &kp F   &kp G     &kp H   &kp J   &kp K      &kp L    &kp SEMI     &kp APOS
-&kp LEFT_SHIFT  &kp Z   &kp X   &kp C   &kp V   &kp B     &kp N   &kp M   &kp COMMA  &kp DOT  &lt 3 SLASH  &kp RIGHT_BRACKET
+&lt 3 CAPS      &kp A   &kp S   &kp D   &kp F   &kp G     &kp H   &kp J   &kp K      &kp L    &kp SEMI     &kp APOS
+&kp LEFT_SHIFT  &kp Z   &kp X   &kp C   &kp V   &kp B     &kp N   &kp M   &kp COMMA  &kp DOT  &lt 4 SLASH  &kp RIGHT_BRACKET
                         &mo 1       &kp SPACE  &kp LGUI        &kp BACKSPACE  &kp ENTER
                         &kp K_MUTE  &kp LCTRL  &kp LEFT_ALT    &mo 2
             >;
 
-            // Volume only - no scroll on the encoder. Other layers define no
-            // sensor-bindings, so they fall through to this one.
+            // Volume only - no scroll on the encoder
             sensor-bindings = <&inc_dec_kp C_VOL_UP C_VOL_DN>;
         };
 
@@ -58,9 +58,34 @@
 &trans  &bt BT_SEL 0  &bt BT_SEL 1  &bt BT_SEL 2  &bt BT_CLR  &bt BT_CLR_ALL    &trans  &trans     &trans     &trans     &out OUT_BLE  &out OUT_USB
 &trans  &trans        &mkp MB5      &mkp MB4      &trans      &trans            &trans  &trans     &mkp MB4   &mkp MB5   &trans        &out OUT_TOG
 &trans  &trans        &mkp RCLK     &mkp MCLK     &mkp LCLK   &trans            &trans  &mkp LCLK  &mkp MCLK  &mkp RCLK  &trans        &trans
-&trans  &mo 3         &trans        &trans        &trans      &trans            &trans  &trans     &trans     &trans     &mo 3         &trans
+&trans  &mo 4         &trans        &trans        &trans      &trans            &trans  &trans     &trans     &trans     &mo 4         &trans
                       &trans        &trans        &trans                        &trans  &trans
                       &trans        &trans        &trans                        &trans
+            >;
+        };
+
+        // Held from the Caps key with the left pinky, so the right thumb stays
+        // on the ball. Buttons are where SYS has them. Above NAV in the
+        // list, so holding both gives clicks plus trackball scroll.
+        //
+        // The pinky on Caps cannot reach Z or Shift, hence sniper on Space and
+        // a Shift on ; for shift-click. Tab is a plain Caps: tapping the Caps
+        // key switches the input language, but a long press of it is now this
+        // layer, so the macOS long-press-for-Caps-Lock is Caps + hold Tab.
+        //
+        // &lt is tap-preferred: a click inside the 250ms term waits for it,
+        // and Caps+F both released inside it sends Caps and types f. If that
+        // bites, swap in a hold-tap with flavor = "hold-preferred".
+
+        mouse {
+            display-name = "MOUSE";
+            bindings = <
+&trans    &trans  &trans     &trans     &trans     &trans    &trans  &trans     &trans     &trans     &trans     &trans
+&kp CAPS  &trans  &mkp MB5   &mkp MB4   &trans     &trans    &trans  &trans     &mkp MB4   &mkp MB5   &trans     &trans
+&trans    &trans  &mkp RCLK  &mkp MCLK  &mkp LCLK  &trans    &trans  &mkp LCLK  &mkp MCLK  &mkp RCLK  &kp LSHFT  &trans
+&trans    &trans  &trans     &trans     &trans     &trans    &trans  &trans     &trans     &trans     &mo 4      &trans
+                  &trans     &mo 4      &trans               &trans  &trans
+                  &trans     &trans     &trans               &trans
             >;
         };
 
