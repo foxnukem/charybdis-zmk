@@ -57,7 +57,7 @@
         // out-of-range value aborts init. Starting point for the 34mm ball -
         // tune in steps of 200. The NAV-layer scroll divisor in the keymap is
         // derived from this (cpi / ~34 clicks per inch), so retune it too.
-        cpi = <1600>;
+        cpi = <1200>;
 
         // Both of these together, never force-awake alone.
         //

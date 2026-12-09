@@ -162,7 +162,7 @@
     // Order is load-bearing: transform and xy-scaler match X/Y only,
     // scroll-scaler matches wheel only, so the mapper splits the list in two.
     //
-    // Total divisor 48 = cpi 1600 / ~34 wheel clicks per inch of ball. It is
+    // Total divisor 36 = cpi 1200 / ~34 wheel clicks per inch of ball. It is
     // split across two stages because the documented ceiling is 16. Reusing
     // &zip_xy_scaler is safe, remainder state is per config entry. Retune with
     // either stage, and recompute if cpi changes.
@@ -173,6 +173,6 @@
             <&zip_xy_transform (INPUT_TRANSFORM_XY_SWAP | INPUT_TRANSFORM_X_INVERT)>,
             <&zip_xy_scaler 1 6>,
             <&zip_xy_to_scroll_mapper>,
-            <&zip_scroll_scaler 1 8>;
+            <&zip_scroll_scaler 1 6>;
     };
 };
